@@ -303,6 +303,21 @@ Python process anyway, so this is structurally impossible, not just a
 convention — but don't accidentally document or link it as if it were
 public-facing).
 
+**Mongabay blocks `extract_incidents.py`'s scripted fetch with a 403**
+(confirmed 2026-11/12 — the article itself is a normal public page, a
+browser gets it fine) — don't try to get past this with spoofed
+headers/fingerprinting or any other bot-detection workaround; deliberately
+engineering around a site's own anti-scraping measure isn't something this
+project does, even for a legitimate purpose. Instead, when a fetch fails,
+`extract_one()` falls back to classifying from the **title alone**
+(`TITLE_ONLY_PROMPT_TEMPLATE`), forces `confidence: "low"` regardless of
+what the model reports, and appends "(article text could not be fetched
+automatically — verify via the link before approving.)" to the summary —
+so a draft with the real URL still reaches the reviewer instead of being
+silently dropped, and the human review step (which was already mandatory
+for everything, see above) is what actually confirms it by reading the
+real article via the link, not the AI's title-only guess.
+
 ## Literature Assistant (RAG chatbot)
 
 A floating "Ask the literature" widget (`site/js/assistant.js`, on every

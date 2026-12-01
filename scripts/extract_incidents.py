@@ -88,6 +88,38 @@ Extract: category, a one-two sentence neutral summary of the specific incident (
 string if other_not_relevant), the date if stated in the text (any format you find it \
 in), the location if stated, the orangutan species if named, and your confidence."""
 
+# Some sites (Mongabay in particular) block a scripted fetch with a 403 even
+# though the article itself is an ordinary public page — a human clicking the
+# same link gets it fine. Rather than silently dropping these, classify from
+# the headline alone so a linked draft still reaches the reviewer, who can
+# read the real article themselves before approving. Confidence is forced to
+# "low" afterwards regardless of what the model reports here (see
+# extract_one) — a title is a much weaker signal than the real text.
+TITLE_ONLY_PROMPT_TEMPLATE = """You are drafting a candidate record for a human reviewer — you \
+are NOT publishing anything, and the reviewer will discard anything wrong or unclear. The \
+article's full text could not be fetched, so you only have its title — be extra conservative: \
+if the title doesn't clearly indicate orangutan trade/trafficking, a translocation or \
+rescue/rehabilitation, or an orangutan being killed, classify it as "other_not_relevant" \
+rather than guessing.
+
+Categories:
+- trade: poaching, trafficking, illegal pet trade, seizures/confiscations of orangutans
+- translocation_rescue: an orangutan being rescued, translocated, released, or rehabilitated
+- killing: an orangutan being killed or found dead due to human causes
+- other_not_relevant: anything else (general conservation news, habitat/deforestation \
+  stories with no specific incident, unrelated topics)
+
+The title may be in Indonesian or another language; always write the summary, location and \
+other fields in English.
+
+Article title: {title}
+
+Extract: category, a one-two sentence neutral summary if the title itself describes a \
+specific incident (empty string if other_not_relevant or if the title is too vague to \
+summarize), the date if stated in the title, the location if stated, the orangutan species \
+if named, and your confidence (this will be overridden to "low" regardless, since a title \
+alone is weak evidence)."""
+
 
 def draft_id(url: str) -> str:
     return hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
@@ -99,9 +131,11 @@ def extract_one(article: dict) -> dict | None:
         html = fetch(article["url"])
         text = extract_text(html, article["url"])["text"] if html else ""
     text = text[:3500]
-    if not text:
-        return None
-    prompt = PROMPT_TEMPLATE.format(title=article.get("title", "Untitled"), text=text)
+    title_only = not text
+    if title_only:
+        prompt = TITLE_ONLY_PROMPT_TEMPLATE.format(title=article.get("title", "Untitled"))
+    else:
+        prompt = PROMPT_TEMPLATE.format(title=article.get("title", "Untitled"), text=text)
     try:
         resp = requests.post(
             OLLAMA_URL,
@@ -124,6 +158,13 @@ def extract_one(article: dict) -> dict | None:
     if parsed.get("category") not in CATEGORIES:
         return None
 
+    summary = parsed.get("summary", "")
+    confidence = parsed.get("confidence", "low")
+    if title_only:
+        confidence = "low"
+        note = "(article text could not be fetched automatically — verify via the link before approving.)"
+        summary = f"{summary} {note}".strip() if summary else note
+
     return {
         "id": draft_id(article["url"]),
         "org": article.get("org"),
@@ -132,11 +173,11 @@ def extract_one(article: dict) -> dict | None:
         "title": article.get("title"),
         "date_hint": article.get("date_hint"),
         "category": parsed["category"],
-        "summary": parsed.get("summary", ""),
+        "summary": summary,
         "date": parsed.get("date") or article.get("date_hint"),
         "location": parsed.get("location") or None,
         "species_mentioned": parsed.get("species_mentioned") or None,
-        "confidence": parsed.get("confidence", "low"),
+        "confidence": confidence,
         "reviewed": False,
         "decision": None,
     }
