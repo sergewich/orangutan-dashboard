@@ -1,6 +1,7 @@
 {
  "cf_analytics": [
-  "2026-10"
+  "2026-10",
+  "2026-11"
  ],
  "deforestation": {
   "pongo_abelii": {
@@ -51,6 +52,10 @@
    "2026-10": {
     "points_complete": false,
     "points_count": 17335
+   },
+   "2026-11": {
+    "points_complete": false,
+    "points_count": 20300
    }
   },
   "pongo_pygmaeus": {
@@ -99,6 +104,10 @@
     "points_count": 100000
    },
    "2026-10": {
+    "points_complete": false,
+    "points_count": 0
+   },
+   "2026-11": {
     "points_complete": false,
     "points_count": 0
    }
@@ -151,6 +160,10 @@
    "2026-10": {
     "points_complete": true,
     "points_count": 6463
+   },
+   "2026-11": {
+    "points_complete": true,
+    "points_count": 3055
    }
   }
  },
@@ -165,14 +178,17 @@
    "2026-07",
    "2026-08",
    "2026-09",
-   "2026-10"
+   "2026-10",
+   "2026-11"
   ],
   "pongo_tapanuliensis": [
    "2026-09",
-   "2026-10"
+   "2026-10",
+   "2026-11"
   ]
  },
  "pa_alerts": [
-  "2026-10"
+  "2026-10",
+  "2026-11"
  ]
 }
