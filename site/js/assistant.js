@@ -16,7 +16,7 @@
   // Soft launch: on the public site the widget stays hidden unless a page is
   // opened once with ?assistant=1 (remembered in this browser; ?assistant=0
   // forgets it). Always shown on localhost. Set PUBLIC = true to go live.
-  const PUBLIC = false;
+  const PUBLIC = true;
   if (!PUBLIC && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     const flag = new URLSearchParams(location.search).get("assistant");
     try {
