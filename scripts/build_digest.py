@@ -43,7 +43,8 @@ SPECIES_LIST = ["pongo_abelii", "pongo_pygmaeus", "pongo_tapanuliensis"]
 SPECIES_LABEL = {"pongo_abelii": "Sumatran orangutan", "pongo_pygmaeus": "Bornean orangutan",
                   "pongo_tapanuliensis": "Tapanuli orangutan"}
 CATEGORIES = {"translocation_rescue": "Rescues and translocations",
-              "trade": "Wildlife trade", "killing": "Killings"}
+              "trade": "Wildlife trade", "killing": "Killings",
+              "habitat_conservation": "Habitat and conservation action"}
 TYPE_LABEL = {"journal": "Article", "book": "Book", "thesis": "Thesis", "report": "Report",
               "historic_newspaper": "Historic newspaper"}
 MAX_LITERATURE = 40  # beyond this the email links to the tab instead

@@ -70,7 +70,9 @@ Orangutan_dashboard/
                                  # (public repo); extract_incidents.py fetches text locally.
     extract_incidents.py        # runs raw articles through the local Ollama model
                                  # (structured-output schema) to draft data/social/drafts.json
-                                 # records (trade/translocation_rescue/killing). Every draft
+                                 # records (trade/translocation_rescue/killing/
+                                 # habitat_conservation — the last added 2026-12-09 for
+                                 # corridors, restoration, new protection). Every draft
                                  # is reviewed=false — see review policy below.
     review_server.py            # LOCAL ONLY, not deployed: threaded HTTP server + POST
                                  # /api/review endpoint backing site/tabs/review.html. Only

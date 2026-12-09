@@ -11,6 +11,7 @@ const CATEGORY_META = {
   trade: { label: "Trade / trafficking / seizure", color: "#e2402c" },
   translocation_rescue: { label: "Translocation / rescue / rehab", color: "#6fbf73" },
   killing: { label: "Killing", color: "#8b8b8b" },
+  habitat_conservation: { label: "Habitat & conservation action", color: "#2f8f83" },
 };
 
 const loadingEl = document.getElementById("loading");

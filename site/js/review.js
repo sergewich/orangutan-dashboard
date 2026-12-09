@@ -12,6 +12,7 @@ const CATEGORY_LABELS = {
   trade: "Trade / trafficking / seizure",
   translocation_rescue: "Translocation / rescue / rehab",
   killing: "Killing",
+  habitat_conservation: "Habitat & conservation action",
   other_not_relevant: "Not relevant",
 };
 

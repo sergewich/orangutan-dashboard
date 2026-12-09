@@ -2,7 +2,7 @@
 """
 extract_incidents.py — run scraped raw article text through the local
 orangutan-dashboard-engineer Ollama model to draft structured incident
-records (trade, translocation/rescue, killing, or not relevant).
+records (trade, translocation/rescue, killing, habitat/conservation action, or not relevant).
 
 THIS SCRIPT ONLY PRODUCES DRAFTS. Every record is written with
 reviewed=False and decision=None. Nothing here is fit to publish — an LLM
@@ -49,7 +49,7 @@ DEFAULT_DRAFTS_FILE = REPO_ROOT / "data" / "social" / "drafts.json"
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
 MODEL = "orangutan-dashboard-engineer"
 
-CATEGORIES = ["trade", "translocation_rescue", "killing", "other_not_relevant"]
+CATEGORIES = ["trade", "translocation_rescue", "killing", "habitat_conservation", "other_not_relevant"]
 
 SCHEMA = {
     "type": "object",
@@ -67,15 +67,19 @@ SCHEMA = {
 PROMPT_TEMPLATE = """You are drafting a candidate record for a human reviewer — you are \
 NOT publishing anything, and the reviewer will discard anything wrong or unclear. Be \
 conservative: if the article isn't really about orangutan trade/trafficking, a \
-translocation or rescue/rehabilitation, or an orangutan being killed, classify it as \
-"other_not_relevant" rather than stretching to fit a category.
+translocation or rescue/rehabilitation, an orangutan being killed, or a concrete \
+habitat/conservation action, classify it as "other_not_relevant" rather than stretching to \
+fit a category.
 
 Categories:
 - trade: poaching, trafficking, illegal pet trade, seizures/confiscations of orangutans
 - translocation_rescue: an orangutan being rescued, translocated, released, or rehabilitated
 - killing: an orangutan being killed or found dead due to human causes
-- other_not_relevant: anything else (general conservation news, habitat/deforestation \
-  stories with no specific incident, unrelated topics)
+- habitat_conservation: a specific, concrete action for orangutan habitat or protection \
+  — e.g. an ecological corridor, canopy bridges, habitat restoration/replanting, a new or \
+  expanded protected area, a named conservation programme being launched
+- other_not_relevant: anything else (general commentary, deforestation stories with no \
+  specific conservation action, unrelated topics)
 
 The article may be in Indonesian or another language; always write the summary, \
 location and other fields in English.
@@ -99,15 +103,18 @@ TITLE_ONLY_PROMPT_TEMPLATE = """You are drafting a candidate record for a human 
 are NOT publishing anything, and the reviewer will discard anything wrong or unclear. The \
 article's full text could not be fetched, so you only have its title — be extra conservative: \
 if the title doesn't clearly indicate orangutan trade/trafficking, a translocation or \
-rescue/rehabilitation, or an orangutan being killed, classify it as "other_not_relevant" \
-rather than guessing.
+rescue/rehabilitation, an orangutan being killed, or a concrete habitat/conservation action, \
+classify it as "other_not_relevant" rather than guessing.
 
 Categories:
 - trade: poaching, trafficking, illegal pet trade, seizures/confiscations of orangutans
 - translocation_rescue: an orangutan being rescued, translocated, released, or rehabilitated
 - killing: an orangutan being killed or found dead due to human causes
-- other_not_relevant: anything else (general conservation news, habitat/deforestation \
-  stories with no specific incident, unrelated topics)
+- habitat_conservation: a specific, concrete action for orangutan habitat or protection \
+  — e.g. an ecological corridor, canopy bridges, habitat restoration/replanting, a new or \
+  expanded protected area, a named conservation programme being launched
+- other_not_relevant: anything else (general commentary, deforestation stories with no \
+  specific conservation action, unrelated topics)
 
 The title may be in Indonesian or another language; always write the summary, location and \
 other fields in English.
