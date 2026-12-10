@@ -63,7 +63,7 @@ Orangutan_dashboard/
                                  # colonial-era newspapers). All keyless public APIs.
     scrape_social.py            # finds orangutan articles on NGO sites (OIC/COP/YEL/BOSF/IAR/OFI/OF-UK/
                                  # TRAFFIC), news sites (ANTARA, Kompas, Prokal, Jakarta
-                                 # Post, Tribunnews, Mongabay EN/ID), the ministry's KSDAE news (covers the
+                                 # Post, Tribunnews, RRI EN/ID, Mongabay EN/ID), the ministry's KSDAE news (covers the
                                  # BKSDA offices) + a GDELT sweep (EN + ID), searching
                                  # "orangutan" and "orang utan". Appends url/title/date to
                                  # data/social/raw/articles.json — never article text

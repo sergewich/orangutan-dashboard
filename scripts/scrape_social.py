@@ -32,6 +32,7 @@ pages and tag pages are queried for both "orangutan" and "orang utan".
   - Prokal (Kalimantan)                               prokal.co
   - The Jakarta Post                                  thejakartapost.com
   - Tribunnews                                        tribunnews.com
+  - RRI (English + Indonesian, incl. regional)        rri.co.id
   Government
   - Ditjen KSDAE (Ministry of Forestry) — carries the regional BKSDA/BBKSDA
     offices' news too                                  ksdae.kehutanan.go.id
@@ -181,6 +182,26 @@ SOURCES = [
                          "https://www.antaranews.com/tag/orang-utan"],
         "base": "https://www.antaranews.com",
         "article_re": re.compile(r"^https://www\.antaranews\.com/berita/\d+/[^/?#]+$"),
+    },
+    {
+        # Radio Republik Indonesia: the national desk plus regional stations
+        # (Pontianak, Palangkaraya, Sibolga, Samarinda, Medan...) that cover
+        # local releases and rescues. English stories are listed under /en/;
+        # the Indonesian tag page repeats them as /voice-of-indonesia/, so
+        # those are left to the English source.
+        "org": "RRI (en)",
+        "kind": "news_site",
+        "listing_urls": ["https://rri.co.id/en/tag/orangutan"],
+        "base": "https://rri.co.id",
+        "article_re": re.compile(r"^https://rri\.co\.id/en/[a-z-]+/\d{5,}/[^/?#]+$"),
+    },
+    {
+        "org": "RRI (id)",
+        "kind": "news_site",
+        "listing_urls": ["https://rri.co.id/tag/orangutan",
+                         "https://rri.co.id/tag/orang-utan"],
+        "base": "https://rri.co.id",
+        "article_re": re.compile(r"^https://rri\.co\.id/(?!en/|voice-of-indonesia/)[a-z-]+(/[a-z-]+)?/\d{5,}/[^/?#]+$"),
     },
     {
         "org": "Kompas",
