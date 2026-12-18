@@ -134,11 +134,11 @@ Orangutan_dashboard/
     weekly_social_scrape.yml     # weekly: re-run scrape_social.py (raw articles only —
                                   # does NOT run extract_incidents.py or touch
                                   # incidents.json; review is still a manual local step)
-    social_review_reminder.yml   # monthly, 25th: check_review_backlog.py counts raw
-                                  # articles never drafted + drafts awaiting human review;
-                                  # emails the owner (Brevo) only if something is pending,
-                                  # so the local draft+review step isn't missed before
-                                  # monthly_digest.yml runs on the 4th
+    social_review_reminder.yml   # monthly, 4th (early, 07:00 UTC): check_review_backlog.py
+                                  # counts raw articles never drafted + drafts awaiting human
+                                  # review; emails the owner (Brevo) only if something is
+                                  # pending, giving a couple of hours to draft+review before
+                                  # monthly_digest.yml's 09:07 UTC build the same day
     pages_deploy.yml             # on push to master: builds _site/ (index.html + site/ +
                                   # data/, minus data/ranges/raw) and deploys to GitHub
                                   # Pages via actions/deploy-pages
@@ -410,14 +410,17 @@ Secrets: `BREVO_API_KEY` (restricted: Email campaigns + Contacts), optional
 Since `extract_incidents.py` (drafting) and `review_server.py` (human
 approval) both stay manual/local (see review policy above) and
 `build_digest.py` only picks up *approved* incidents, forgetting to run
-them before the 2nd means the digest silently skips new incidents.
-`social_review_reminder.yml` (25th of each month) runs
+them before the 4th means the digest silently skips new incidents.
+`social_review_reminder.yml` (4th of each month, 07:00 UTC — a couple of
+hours before `monthly_digest.yml`'s 09:07 UTC build the same day) runs
 `scripts/check_review_backlog.py`, which counts raw articles never drafted
 plus drafts awaiting review and emails the owner (reusing `BREVO_API_KEY`
 and the same updates@orangutandashboard.org sender, direct transactional
 email via `/smtp/email`, not a campaign) only when that count is non-zero
 — silent otherwise, so it doesn't nag every month. Recipient defaults to
 the owner's own address; override with the optional `REMINDER_TO` secret.
+Moved here from the 25th in 2026-12 so the whole draft/review/approve cycle
+happens in one sitting on the 4th instead of spread across the month.
 
 ## Build / test / run
 
