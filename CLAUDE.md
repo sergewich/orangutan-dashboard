@@ -138,7 +138,7 @@ Orangutan_dashboard/
                                   # articles never drafted + drafts awaiting human review;
                                   # emails the owner (Brevo) only if something is pending,
                                   # so the local draft+review step isn't missed before
-                                  # monthly_digest.yml runs on the 2nd
+                                  # monthly_digest.yml runs on the 4th
     pages_deploy.yml             # on push to master: builds _site/ (index.html + site/ +
                                   # data/, minus data/ranges/raw) and deploys to GitHub
                                   # Pages via actions/deploy-pages
@@ -389,8 +389,9 @@ Rules when extending it:
 
 `site/tabs/subscribe.html` embeds a Brevo sign-up form (iframe, double
 opt-in, list "Monthly digest", optional ORGANISATION/ROLE/COUNTRY) — built in
-the Brevo UI, so edit it there. `.github/workflows/monthly_digest.yml` (2nd of
-each month) runs `build_digest.py` (approved incidents + new Literature tab
+the Brevo UI, so edit it there. `.github/workflows/monthly_digest.yml` (4th of
+each month — moved from the 2nd in 2026-12 to give the owner slack over the
+holiday period) runs `build_digest.py` (approved incidents + new Literature tab
 entries + hand-curated `data/site_updates.json` feature/content announcements
 — whichever of the three aren't yet in `digest_state.json`) and
 `send_digest.py`, which only creates a **draft** campaign and emails the

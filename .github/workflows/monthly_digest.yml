@@ -7,10 +7,12 @@ name: Monthly subscriber digest
 
 on:
   schedule:
-    - cron: "7 9 2 * *"  # 09:07 UTC on the 2nd of each month — off the exact
+    - cron: "7 9 4 * *"  # 09:07 UTC on the 4th of each month — off the exact
       # hour deliberately: GitHub's own docs flag on-the-hour schedules as the
       # most congestion-prone slot for delayed triggers (confirmed 2026-12-02,
-      # this run hadn't even queued ~1hr after its old 09:00 trigger time)
+      # this run hadn't even queued ~1hr after its old 09:00 trigger time).
+      # Moved from the 2nd to the 4th in 2026-12 to give the owner slack over
+      # the holiday period.
   workflow_dispatch:
 
 permissions:
