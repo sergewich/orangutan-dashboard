@@ -9,7 +9,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <h1>🦧 Orangutan <span>Conservation</span> Dashboard</h1>
+    <h1><a href="../index.html">🦧 Orangutan <span>Conservation</span> <span class="title-end">Dashboard</span></a></h1>
     <nav class="tabs">
       <a href="../index.html">Home</a>
       <a href="map.html">Map</a>
@@ -48,7 +48,8 @@
     <div id="loading" class="loading" role="status">Loading…</div>
 
     <div class="lit-layout" id="lit-layout" style="display:none">
-      <aside class="lit-filters">
+      <aside class="lit-filters filters">
+        <button type="button" class="filter-toggle" aria-expanded="false">Filters</button>
         <div class="filter-group">
           <h3>Category</h3>
           <div id="category-filters"></div>
@@ -71,6 +72,7 @@
     </p>
   </footer>
 
+  <script src="../js/filters.js"></script>
   <script src="../js/threats.js"></script>
 
   <!-- Cloudflare Web Analytics -->
