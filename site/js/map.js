@@ -26,6 +26,7 @@ function speciesUrls(id, month) {
     return {
       rangeUrl: `../../data/ranges/${id}.geojson`,
       alertsUrl: `../../data/deforestation/${id}_integrated_alerts.geojson`,
+      alertsSummaryUrl: `../../data/deforestation/${id}_integrated_alerts_summary.csv`,
       fireAlertsUrl: `../../data/fire/${id}_fire_alerts.geojson`,
     };
   }
@@ -39,8 +40,15 @@ function speciesUrls(id, month) {
 let currentSpecies = SPECIES_LIST[0];
 let currentMonth = "current";
 let archiveManifest = null; // data/archive/manifest.json, loaded once at init
+let latestLoad = 0; // lets a slow load notice that a newer species/month was picked
 
 const CONFIDENCE_COLORS = { nominal: "#f2d13c", high: "#f2913c", highest: "#e2402c" };
+
+function escapeHTML(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
 
 const loadingEl = document.getElementById("loading");
 function setLoading(msg, isError = false) {
@@ -61,7 +69,7 @@ const esri = L.tileLayer(
 );
 
 const map = L.map("map", {
-  center: [1.5, 106], // rough overview center across Sumatra + Borneo, refined by fitBounds once ranges load
+  center: [1.5, 106], // rough overview center across Sumatra + Borneo, refined by zoomToSpecies once ranges load
   zoom: 5,
   preferCanvas: true, // canvas rendering keeps ~27k alert points smooth
   layers: [esri],
@@ -146,7 +154,7 @@ const rangeLayer = L.geoJSON(null, {
     const p = f.properties || {};
     const originNote = p.ORIGIN === 2 ? " ⚠ reintroduced population"
       : p.ORIGIN === 3 ? " ⚠ introduced population" : "";
-    layer.bindPopup(`<b>${p.SCI_NAME || "Orangutan range"}</b>${originNote}<br>${p.LEGEND || ""}`);
+    layer.bindPopup(`<b>${escapeHTML(p.SCI_NAME || "Orangutan range")}</b>${originNote}<br>${escapeHTML(p.LEGEND)}`);
   },
 });
 
@@ -169,10 +177,10 @@ const oilPalmLayer = L.geoJSON(null, {
   onEachFeature: (f, layer) => {
     const p = f.properties || {};
     layer.bindPopup(
-      `<b>Oil palm concession</b><br>${p.conc_name || p.company || "Unnamed"}<br>` +
-      `${p.company ? `company: ${p.company}<br>` : ""}` +
+      `<b>Oil palm concession</b><br>${escapeHTML(p.conc_name || p.company || "Unnamed")}<br>` +
+      `${p.company ? `company: ${escapeHTML(p.company)}<br>` : ""}` +
       `${p.gfw_area__ha ? `area: ${Math.round(p.gfw_area__ha).toLocaleString()} ha<br>` : ""}` +
-      `source: ${p.source || "?"} (${p.source_yr || "?"})`
+      `source: ${escapeHTML(p.source || "?")} (${escapeHTML(p.source_yr || "?")})`
     );
   },
 });
@@ -181,10 +189,10 @@ const miningLayer = L.geoJSON(null, {
   onEachFeature: (f, layer) => {
     const p = f.properties || {};
     layer.bindPopup(
-      `<b>Mining concession</b><br>${p.conc_name || "Unnamed"}<br>` +
-      `${p.mineral ? `mineral: ${p.mineral}<br>` : ""}` +
+      `<b>Mining concession</b><br>${escapeHTML(p.conc_name || "Unnamed")}<br>` +
+      `${p.mineral ? `mineral: ${escapeHTML(p.mineral)}<br>` : ""}` +
       `${p.gfw_area__ha ? `area: ${Math.round(p.gfw_area__ha).toLocaleString()} ha<br>` : ""}` +
-      `source: ${p.source || "?"} (${p.source_yr || "?"})`
+      `source: ${escapeHTML(p.source || "?")} (${escapeHTML(p.source_yr || "?")})`
     );
   },
 });
@@ -195,10 +203,10 @@ const hydroLayer = L.geoJSON(null, {
   onEachFeature: (f, layer) => {
     const p = f.properties || {};
     layer.bindPopup(
-      `<b>Hydroelectric plant</b><br>${p.name}<br>` +
-      `${p.operator ? `operator: ${p.operator}<br>` : ""}` +
-      `${p.output_mw ? `output: ${p.output_mw} MW<br>` : ""}` +
-      `<span class='muted'>source: ${p.data_source || "OpenStreetMap"}</span>`
+      `<b>Hydroelectric plant</b><br>${escapeHTML(p.name || "Unnamed")}<br>` +
+      `${p.operator ? `operator: ${escapeHTML(p.operator)}<br>` : ""}` +
+      `${p.output_mw ? `output: ${escapeHTML(p.output_mw)} MW<br>` : ""}` +
+      `<span class='muted'>source: ${escapeHTML(p.data_source || "OpenStreetMap")}</span>`
     );
   },
 });
@@ -220,8 +228,8 @@ function addAlertPoint(feature) {
     fillOpacity: 0.75,
   })
     .bindPopup(
-      `<b>Alert</b><br>date: ${feature.properties.date}<br>` +
-      `confidence: ${conf}<br>intensity: ${feature.properties.intensity ?? "—"}`
+      `<b>Alert</b><br>date: ${escapeHTML(feature.properties.date)}<br>` +
+      `confidence: ${escapeHTML(conf)}<br>intensity: ${escapeHTML(feature.properties.intensity ?? "—")}`
     )
     .addTo(group);
 }
@@ -235,8 +243,8 @@ function addFirePoint(feature) {
     fillOpacity: 0.75,
   })
     .bindPopup(
-      `<b>Fire Alert</b><br>date: ${feature.properties.date_acq}<br>` +
-      `confidence: ${feature.properties.confidence}<br>brightness: ${feature.properties.brightness ?? "—"}`
+      `<b>Fire Alert</b><br>date: ${escapeHTML(feature.properties.date_acq)}<br>` +
+      `confidence: ${escapeHTML(feature.properties.confidence)}<br>brightness: ${escapeHTML(feature.properties.brightness ?? "—")}`
     )
     .addTo(fireAlertsLayer);
 }
@@ -251,6 +259,7 @@ function fireDateOnly(dateAcq) {
 const infoControl = L.control({ position: "topright" });
 infoControl.onAdd = function () {
   this._div = L.DomUtil.create("div", "info-box");
+  this._div.style.maxWidth = "310px"; // long warnings wrap instead of widening the panel
   this._div.innerHTML = "<h3>Deforestation alerts</h3><span class='muted'>loading…</span>";
   return this._div;
 };
@@ -259,6 +268,7 @@ infoControl.addTo(map);
 const speciesControl = L.control({ position: "topright" });
 speciesControl.onAdd = function () {
   const div = L.DomUtil.create("div", "info-box species-switcher");
+  div.style.maxWidth = "310px";
   div.innerHTML =
     `<label for="species-select" style="display:block;margin-bottom:.3rem;color:var(--muted);font-size:.78rem">` +
     `Deforestation &amp; fire alerts for</label>` +
@@ -298,7 +308,8 @@ function updateMonthOptions(species) {
   const monthNote = document.getElementById("month-note");
   if (!archiveManifest) {
     monthSelect.innerHTML = '<option value="current">Current</option>';
-    monthNote.style.display = "none";
+    monthNote.textContent = "The list of past months could not be loaded.";
+    monthNote.style.display = "block";
     return;
   }
   const deforInfo = (archiveManifest.deforestation && archiveManifest.deforestation[species.id]) || {};
@@ -318,7 +329,27 @@ function updateMonthOptions(species) {
   }
 }
 
-function updateInfo(deforestation, fire, month, deforIncomplete, deforPointsCount) {
+// "Current" is capped too (--max-points, oldest alerts first), so compare the
+// plotted points with the uncapped summary total. alertTotal is null when the
+// summary could not be loaded.
+function currentGapNote(deforestation, alertTotal) {
+  if (!deforestation.total) return "";
+  if (!alertTotal) {
+    return `<div class='warning'>⚠ Could not check whether these are all the alerts: the totals could not be loaded.</div>`;
+  }
+  if (alertTotal.count <= deforestation.total) return "";
+  const percent = (100 * deforestation.total / alertTotal.count).toFixed(1);
+  return `<div class='warning'>⚠ Only ${deforestation.total.toLocaleString()} of ` +
+    `${alertTotal.count.toLocaleString()} alerts (${percent}%) are on this map` +
+    (alertTotal.maxDate > deforestation.maxDate
+      ? `, none after ${escapeHTML(deforestation.maxDate)}.` : ".") +
+    `</div>`;
+}
+
+// deforestation / fire are null when their file could not be loaded — say so
+// rather than showing a zero, which would read as "no alerts".
+function updateInfo(deforestation, fire, month, deforIncomplete, deforPointsCount, alertTotal) {
+  const capped = deforestation && alertTotal && alertTotal.count > deforestation.total;
   const monthLabel = month === "current" ? "Current" : month;
   // Two distinct gaps, not one — see CLAUDE.md's "Historic alert archive"
   // section. 0 points with a nonzero summary means the live rolling window
@@ -338,16 +369,24 @@ function updateInfo(deforestation, fire, month, deforIncomplete, deforPointsCoun
     `<h3>${currentSpecies.label}</h3>` +
     `<div class='muted' style='margin-bottom:.3rem'>${monthLabel}</div>` +
     `<div>GFW integrated deforestation alerts</div>` +
-    `<div class='muted'>window: ${deforestation.minDate || "?"} → ${deforestation.maxDate || "?"}</div>` +
-    `<div style='margin-top:.2rem'><b>${deforestation.total.toLocaleString()}</b> alert points shown</div>` +
-    `<div class='muted'>nominal ${deforestation.nominal.toLocaleString()} · ` +
-    `high ${deforestation.high.toLocaleString()} · highest ${deforestation.highest.toLocaleString()}</div>` +
-    incompleteNote +
+    `<div class='muted'>satellite signals, not confirmed forest loss</div>` +
+    (deforestation
+      ? `<div class='muted'>window: ${escapeHTML(deforestation.minDate || "?")} → ${escapeHTML(deforestation.maxDate || "?")}</div>` +
+        // when capped, the warning below gives this number next to the true total
+        (capped ? "" : `<div style='margin-top:.2rem'><b>${deforestation.total.toLocaleString()}</b> alert points available</div>`) +
+        `<div class='muted'>nominal ${deforestation.nominal.toLocaleString()} · ` +
+        `high ${deforestation.high.toLocaleString()} · highest ${deforestation.highest.toLocaleString()}</div>` +
+        (month === "current" ? currentGapNote(deforestation, alertTotal) : incompleteNote)
+      : `<div class='warning'>⚠ Deforestation alerts could not be loaded.</div>`) +
     `<div style='margin-top:.5rem'>NASA FIRMS fire alerts</div>` +
-    (fire.total > 0
-      ? `<div class='muted'>window: ${fire.minDate || "?"} → ${fire.maxDate || "?"}</div>` +
-        `<div style='margin-top:.2rem'><b>${fire.total.toLocaleString()}</b> alert point${fire.total === 1 ? "" : "s"} shown</div>`
+    (!fire
+      ? `<div class='warning'>⚠ Fire alerts could not be loaded.</div>`
+      : fire.total > 0
+      ? `<div class='muted'>window: ${escapeHTML(fire.minDate || "?")} → ${escapeHTML(fire.maxDate || "?")}</div>` +
+        `<div style='margin-top:.2rem'><b>${fire.total.toLocaleString()}</b> alert point${fire.total === 1 ? "" : "s"} available ` +
+        `<span class='muted'>(“Fire alerts” layer)</span></div>`
       : `<div class='muted'>no fire alerts detected in this window</div>`);
+  layersControl.expand(); // re-fits the list (scrolls if needed) below this panel's new height
 }
 
 const legend = L.control({ position: "bottomleft" });
@@ -389,7 +428,7 @@ function updateLegendSpecies(species) {
 }
 
 // ── Layer control ─────────────────────────────────────────────────────────
-L.control.layers(
+const layersControl = L.control.layers(
   { "Satellite (Esri)": esri, "Street (OSM)": osm },
   {
     "Species range": rangeLayer,
@@ -432,11 +471,40 @@ async function loadJSON(url) {
   return resp.json();
 }
 
+// Every alert since fromDate, from the uncapped summary CSV. Counts only from
+// the first plotted date because the summary goes back a full year.
+async function loadAlertTotal(url, fromDate) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText} for ${url}`);
+  const [header, ...rows] = (await resp.text()).trim().split(/\r?\n/).map((line) => line.split(","));
+  const dateCol = header.indexOf("date");
+  const countCol = header.indexOf("alert_count");
+  if (dateCol < 0 || countCol < 0) throw new Error(`Unexpected columns in ${url}`);
+  const total = { count: 0, maxDate: "" };
+  for (const row of rows) {
+    if (row[dateCol] < fromDate) continue;
+    total.count += Number(row[countCol]);
+    if (row[dateCol] > total.maxDate) total.maxDate = row[dateCol];
+  }
+  return total;
+}
+
+function zoomToSpecies(species) {
+  const bounds = L.latLngBounds([]);
+  rangeLayer.eachLayer((layer) => {
+    const name = layer.feature.properties.SCI_NAME;
+    if (name && species.label.startsWith(name)) bounds.extend(layer.getBounds());
+  });
+  if (bounds.isValid()) map.fitBounds(bounds, { padding: [20, 20] });
+  else map.setView(species.center, species.zoom); // range file didn't load
+}
+
 // Deforestation + fire alerts are per-species and much heavier than the
 // (now-simplified) range boundaries, so only one species' worth loads at a
 // time, swapped by the switcher control — rather than fetching all three
 // simultaneously on every page view.
 async function loadSpeciesAlerts(species, month = "current") {
+  const thisLoad = ++latestLoad;
   currentSpecies = species;
   currentMonth = month;
   updateLegendSpecies(species);
@@ -456,9 +524,12 @@ async function loadSpeciesAlerts(species, month = "current") {
   try {
     const monthLabel = month === "current" ? "current" : month;
     setLoading(`Loading deforestation alerts for ${species.label} (${monthLabel})…`);
-    const stats = { total: 0, nominal: 0, high: 0, highest: 0, minDate: null, maxDate: null };
+    let stats = null;
+    let alertTotal = null;
     try {
       const alerts = await loadJSON(urls.alertsUrl);
+      if (thisLoad !== latestLoad) return;
+      stats = { total: 0, nominal: 0, high: 0, highest: 0, minDate: null, maxDate: null };
       for (const f of alerts.features) {
         addAlertPoint(f);
         const conf = (f.properties && f.properties.confidence) || "nominal";
@@ -473,11 +544,21 @@ async function loadSpeciesAlerts(species, month = "current") {
     } catch (alertErr) {
       console.warn("Deforestation alerts not loaded:", alertErr.message);
     }
+    if (stats && stats.minDate && urls.alertsSummaryUrl) {
+      try {
+        alertTotal = await loadAlertTotal(urls.alertsSummaryUrl, stats.minDate);
+      } catch (totalErr) {
+        console.warn("Deforestation alert totals not loaded:", totalErr.message);
+      }
+    }
+    if (thisLoad !== latestLoad) return;
 
     setLoading(`Loading fire alerts for ${species.label} (${monthLabel})…`);
-    const fireStats = { total: 0, minDate: null, maxDate: null };
+    let fireStats = null;
     try {
       const fireAlerts = await loadJSON(urls.fireAlertsUrl);
+      if (thisLoad !== latestLoad) return;
+      fireStats = { total: 0, minDate: null, maxDate: null };
       for (const f of fireAlerts.features) {
         addFirePoint(f);
         fireStats.total++;
@@ -492,13 +573,14 @@ async function loadSpeciesAlerts(species, month = "current") {
       // have been run yet) — don't let its absence break the deforestation display.
       console.warn("Fire alerts not loaded:", fireErr.message);
     }
+    if (thisLoad !== latestLoad) return;
 
     // Show all confidence layers by default.
     alertGroups.highest.addTo(map);
     alertGroups.high.addTo(map);
     alertGroups.nominal.addTo(map);
 
-    updateInfo(stats, fireStats, month, deforIncomplete, deforPointsCount);
+    updateInfo(stats, fireStats, month, deforIncomplete, deforPointsCount, alertTotal);
     setLoading(null);
   } catch (err) {
     console.error(err);
@@ -514,6 +596,7 @@ document.getElementById("species-select").addEventListener("change", (e) => {
   const species = SPECIES_LIST.find((s) => s.id === e.target.value);
   if (species) {
     updateMonthOptions(species);
+    zoomToSpecies(species);
     loadSpeciesAlerts(species, "current");
   }
 });
@@ -526,8 +609,8 @@ document.getElementById("month-select").addEventListener("change", (e) => {
   try {
     setLoading("Loading species ranges…");
     // All three ranges load together and stay visible — cheap now that
-    // they're simplified (see the file-level comment), and seeing all
-    // three at once is the whole point of a multi-species overview map.
+    // they're simplified (see the file-level comment). The map opens on the
+    // selected species; zooming out still shows all three.
     const rangeSets = await Promise.all(
       SPECIES_LIST.map((s) => loadJSON(speciesUrls(s.id).rangeUrl).catch((err) => {
         console.warn(`Range not loaded for ${s.id}:`, err.message);
@@ -538,9 +621,7 @@ document.getElementById("month-select").addEventListener("change", (e) => {
       if (range) rangeLayer.addData(range);
     }
     rangeLayer.addTo(map);
-    try {
-      map.fitBounds(rangeLayer.getBounds(), { padding: [20, 20] });
-    } catch (_) { /* keep the default overview center if bounds are empty */ }
+    zoomToSpecies(currentSpecies);
 
     try {
       archiveManifest = await loadJSON("../../data/archive/manifest.json");
@@ -550,6 +631,8 @@ document.getElementById("month-select").addEventListener("change", (e) => {
     updateMonthOptions(currentSpecies);
 
     await loadSpeciesAlerts(currentSpecies, "current");
+    // Checked last so the alert loading messages don't overwrite it.
+    if (rangeSets.includes(null)) setLoading("Some species ranges could not be loaded.", true);
   } catch (err) {
     console.error(err);
     setLoading(
