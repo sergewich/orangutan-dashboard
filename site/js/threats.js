@@ -7,7 +7,7 @@
 
 const SOURCES = {
   oil_palm: { url: "../../data/threats/oil_palm.geojson", label: "Oil palm concession", color: "#c98a2b" },
-  mining: { url: "../../data/threats/mining_concessions.geojson", label: "Mining concession", color: "#8b3a3a" },
+  mining: { url: "../../data/threats/mining_concessions.geojson", label: "Mining concession", color: "#d47272" }, // lighter than the map's #8b3a3a, which is too dark for text
   hydro: { url: "../../data/threats/hydro_plants.geojson", label: "Hydroelectric plant", color: "#3ba3d1" },
 };
 const TOP_N_POLYGONS = 100; // per category, largest by area — full set is on the map
