@@ -8,8 +8,9 @@
   <link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <h1>🦧 Orangutan <span>Conservation</span> Dashboard</h1>
+    <h1><a href="../index.html">🦧 Orangutan <span>Conservation</span> <span class="title-end">Dashboard</span></a></h1>
     <nav class="tabs">
       <a href="../index.html">Home</a>
       <a href="map.html">Map</a>
@@ -20,8 +21,9 @@
       <a href="ngos.html">Organisations</a>
     </nav>
   </header>
+  <script src="../js/nav.js"></script>
 
-  <main class="lit-page">
+  <main id="main" tabindex="-1" class="lit-page">
     <div class="lit-intro">
       <h2>Review queue</h2>
       <p class="muted">
@@ -35,8 +37,8 @@
       </p>
     </div>
 
-    <div id="loading" class="loading">Loading…</div>
-    <p class="lit-count" id="queue-count" style="display:none"></p>
+    <div id="loading" class="loading" role="status">Loading…</div>
+    <p class="lit-count" id="queue-count" role="status" style="display:none"></p>
     <section class="lit-list" id="queue-list"></section>
   </main>
 

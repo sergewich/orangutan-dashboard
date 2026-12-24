@@ -65,7 +65,6 @@ function renderCard(rec) {
   return `
     <article class="lit-card">
       <span class="lit-type" style="--type-color:${meta.color}">${meta.label}</span>
-      <span class="lit-oa" style="margin-left:0.4rem">human-reviewed</span>
       <h3><a href="${escapeHTML(rec.url)}" target="_blank" rel="noopener">${escapeHTML(rec.title)}</a></h3>
       <p>${escapeHTML(rec.summary)}</p>
       <div class="lit-meta">${bits.join(" · ")}</div>

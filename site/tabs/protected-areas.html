@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="../css/style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <h1>🦧 Orangutan <span>Conservation</span> Dashboard</h1>
+    <h1><a href="../index.html">🦧 Orangutan <span>Conservation</span> <span class="title-end">Dashboard</span></a></h1>
     <nav class="tabs">
       <a href="../index.html">Home</a>
       <a href="map.html">Map</a>
@@ -20,8 +21,9 @@
       <a href="subscribe.html">Subscribe</a>
     </nav>
   </header>
+  <script src="../js/nav.js"></script>
 
-  <main class="lit-page">
+  <main id="main" tabindex="-1" class="lit-page">
     <div class="lit-intro">
       <h2>Fire &amp; deforestation alerts by protected area</h2>
       <p class="muted">
@@ -33,21 +35,25 @@
       </p>
     </div>
 
-    <div id="loading" class="loading">Loading…</div>
+    <div id="loading" class="loading" role="status">Loading…</div>
 
     <div id="pa-layout" style="display:none">
-      <div class="info-box species-switcher" style="margin:0 0 1rem;max-width:320px">
+      <div class="info-box species-switcher filters" style="margin:0 0 1rem;max-width:320px">
         <label for="month-select" style="display:block;margin-bottom:.3rem;color:var(--muted);font-size:.78rem">
           Month</label>
         <select id="month-select"></select>
 
+        <button type="button" class="filter-toggle" aria-expanded="false">Filters</button>
+        <div class="filter-body">
         <label style="display:block;margin:.6rem 0 .3rem;color:var(--muted);font-size:.78rem">Species</label>
         <div id="species-filters" style="display:flex;flex-direction:column;gap:.25rem"></div>
 
         <label style="display:block;margin:.6rem 0 .3rem;color:var(--muted);font-size:.78rem">Where orangutans live</label>
         <div id="range-filters" style="display:flex;flex-direction:column;gap:.25rem"></div>
+        </div>
       </div>
 
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Alerts by protected area">
       <table class="pa-table">
         <thead>
           <tr>
@@ -61,7 +67,8 @@
         </thead>
         <tbody id="pa-rows"></tbody>
       </table>
-      <p class="lit-count" id="pa-count"></p>
+      </div>
+      <p class="lit-count" id="pa-count" role="status"></p>
     </div>
   </main>
 
@@ -72,6 +79,7 @@
     </p>
   </footer>
 
+  <script src="../js/filters.js"></script>
   <script src="../js/protected_areas.js"></script>
 
   <!-- Cloudflare Web Analytics -->

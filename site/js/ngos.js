@@ -58,7 +58,7 @@ function renderCard(org) {
   ].join(" · ");
   return `
     <article class="lit-card">
-      ${focusLabels.map((label) => `<span class="lit-type">${label}</span>`).join("")}
+      ${focusLabels.map((label) => `<span class="lit-type">${label}</span>`).join(" ")}
       <h3>${escapeHTML(org.name)}${org.acronym !== org.name ? ` (${escapeHTML(org.acronym)})` : ""}</h3>
       <div class="lit-meta">${regionSpeciesMeta}</div>
       <p>${escapeHTML(org.description)}</p>

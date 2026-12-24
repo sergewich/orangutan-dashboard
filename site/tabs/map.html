@@ -8,9 +8,10 @@
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="../css/style.css" />
 </head>
-<body>
+<body class="map-page">
+  <a class="skip-link" href="#map">Skip to map</a>
   <header class="site-header">
-    <h1>🦧 Orangutan <span>Conservation</span> Dashboard</h1>
+    <h1><a href="../index.html">🦧 Orangutan <span>Conservation</span> <span class="title-end">Dashboard</span></a></h1>
     <nav class="tabs">
       <a href="../index.html">Home</a>
       <a href="map.html" class="active">Map</a>
@@ -22,9 +23,10 @@
       <a href="subscribe.html">Subscribe</a>
     </nav>
   </header>
+  <script src="../js/nav.js"></script>
 
-  <div id="map"></div>
-  <div id="loading" class="loading">Loading…</div>
+  <main id="map"></main>
+  <div id="loading" class="loading" role="status">Loading…</div>
 
   <a class="map-feedback" href="mailto:orangutanconservationsite@gmail.com" title="Email feedback about this site">✉ Feedback</a>
 

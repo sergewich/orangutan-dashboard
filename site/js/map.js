@@ -258,9 +258,10 @@ function fireDateOnly(dateAcq) {
 // ── Info + legend controls ────────────────────────────────────────────────
 const infoControl = L.control({ position: "topright" });
 infoControl.onAdd = function () {
-  this._div = L.DomUtil.create("div", "info-box");
-  this._div.style.maxWidth = "310px"; // long warnings wrap instead of widening the panel
+  this._div = L.DomUtil.create("div", "info-box map-details");
   this._div.innerHTML = "<h3>Deforestation alerts</h3><span class='muted'>loading…</span>";
+  L.DomEvent.disableClickPropagation(this._div);
+  L.DomEvent.disableScrollPropagation(this._div);
   return this._div;
 };
 infoControl.addTo(map);
@@ -268,18 +269,26 @@ infoControl.addTo(map);
 const speciesControl = L.control({ position: "topright" });
 speciesControl.onAdd = function () {
   const div = L.DomUtil.create("div", "info-box species-switcher");
-  div.style.maxWidth = "310px";
   div.innerHTML =
     `<label for="species-select" style="display:block;margin-bottom:.3rem;color:var(--muted);font-size:.78rem">` +
     `Deforestation &amp; fire alerts for</label>` +
     `<select id="species-select">` +
     SPECIES_LIST.map((s) => `<option value="${s.id}">${s.label}</option>`).join("") +
     `</select>` +
+    // phones only, see "Panels on phones" below
+    `<div class="panel-buttons">` +
+    `<button type="button" data-panel="details" aria-expanded="false">Details</button>` +
+    `<button type="button" data-panel="layers" aria-expanded="false">Layers</button>` +
+    `<button type="button" data-panel="legend" aria-expanded="false">Legend</button>` +
+    `</div>` +
+    `<div class="month-picker">` +
     `<label for="month-select" style="display:block;margin:.5rem 0 .3rem;color:var(--muted);font-size:.78rem">` +
     `Month</label>` +
     `<select id="month-select"><option value="current">Current</option></select>` +
-    `<div id="month-note" class="muted" style="font-size:.72rem;margin-top:.35rem;display:none"></div>`;
+    `<div id="month-note" class="muted" style="font-size:.72rem;margin-top:.35rem;display:none"></div>` +
+    `</div>`;
   L.DomEvent.disableClickPropagation(div);
+  L.DomEvent.disableScrollPropagation(div);
   return div;
 };
 speciesControl.addTo(map);
@@ -386,6 +395,9 @@ function updateInfo(deforestation, fire, month, deforIncomplete, deforPointsCoun
         `<div style='margin-top:.2rem'><b>${fire.total.toLocaleString()}</b> alert point${fire.total === 1 ? "" : "s"} available ` +
         `<span class='muted'>(“Fire alerts” layer)</span></div>`
       : `<div class='muted'>no fire alerts detected in this window</div>`);
+  // On phones the panel may be closed, so its button carries the warning too.
+  const missingData = !!infoControl._div.querySelector(".warning");
+  document.querySelector('.panel-buttons [data-panel="details"]').textContent = missingData ? "⚠ Details" : "Details";
   layersControl.expand(); // re-fits the list (scrolls if needed) below this panel's new height
 }
 
@@ -418,6 +430,8 @@ legend.onAdd = function () {
     "<div class='row'><span class='swatch oil-palm'></span>oil palm concession</div>" +
     "<div class='row'><span class='swatch mining'></span>mining concession</div>" +
     "<div class='row'><span class='dot hydro'></span>hydroelectric plant</div>";
+  L.DomEvent.disableClickPropagation(div);
+  L.DomEvent.disableScrollPropagation(div);
   return div;
 };
 legend.addTo(map);
@@ -444,6 +458,26 @@ const layersControl = L.control.layers(
   },
   { collapsed: false }
 ).addTo(map);
+
+// ── Panels on phones ──────────────────────────────────────────────────────
+// Small screens can't fit all the panels, so three buttons open one at a time.
+// style.css shows the buttons and hides the closed panels, using this same query.
+const smallScreen = window.matchMedia("(max-width: 720px), (max-height: 500px)");
+const panelButtons = document.querySelectorAll(".panel-buttons button");
+panelButtons.forEach((button) => button.addEventListener("click", () => {
+  const container = map.getContainer();
+  const open = container.dataset.panel === button.dataset.panel ? "" : button.dataset.panel;
+  container.dataset.panel = open;
+  panelButtons.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.panel === open)));
+  layersControl.expand(); // re-fits the list, which has no height while hidden
+}));
+// The legend opens below the buttons on phones, and stays bottom left elsewhere.
+function placeLegend() {
+  legend.setPosition(smallScreen.matches ? "topright" : "bottomleft");
+  layersControl.expand();
+}
+placeLegend();
+smallScreen.addEventListener("change", placeLegend);
 
 // Lazy-load threat layers on first toggle rather than on page load — see
 // the comment above THREAT_LAYERS for why.
