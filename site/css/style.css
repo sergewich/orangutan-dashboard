@@ -125,6 +125,9 @@ main.landing .cta {
   border: 2px solid var(--accent); pointer-events: none;
 }
 
+#map .info-box { max-width: 310px; } /* long warnings wrap instead of widening the panel */
+.panel-buttons { display: none; }
+
 .info-box, .legend {
   background: rgba(27, 36, 41, 0.92);
   color: var(--text);
@@ -169,6 +172,33 @@ main.landing .cta {
 .legend .swatch.introduced { border-top: 3px dotted #ff4444; }
 .legend .swatch.oil-palm { border-top: 8px solid #c98a2b; }
 .legend .swatch.mining { border-top: 8px solid #8b3a3a; }
+
+/* Map on phones: one panel open at a time, see "Panels on phones" in map.js */
+@media (max-width: 720px), (max-height: 500px) {
+  #map .leaflet-top.leaflet-right {
+    display: flex; flex-direction: column;
+    width: min(calc(100% - 54px), 380px);   /* clears the zoom buttons */
+    max-height: calc(100% - 6.6rem);        /* clears Feedback and the chat button */
+  }
+  #map .species-switcher { order: -1; flex: none; margin-top: 10px; }
+  #map .species-switcher > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #map .info-box, #map .legend { max-width: none; }
+  #map .map-details, #map .legend { min-height: 0; max-height: none; overflow-y: auto; }
+  #map:not([data-panel="details"]) :is(.map-details, .month-picker),
+  #map:not([data-panel="layers"]) .leaflet-control-layers,
+  #map:not([data-panel="legend"]) .legend { display: none; }
+  .panel-buttons { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+  .panel-buttons button {
+    flex: 1; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.4rem 0.2rem; font: inherit; cursor: pointer;
+  }
+  .panel-buttons button[aria-expanded="true"] { background: var(--accent); color: #1a1207; font-weight: 600; }
+}
+/* Phone held sideways: too short for a panel to scroll by itself, so scroll them together */
+@media (max-height: 500px) {
+  #map .leaflet-top.leaflet-right { overflow-y: auto; }
+  #map .map-details, #map .legend { flex: none; }
+}
 
 .loading {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
