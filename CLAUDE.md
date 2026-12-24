@@ -428,7 +428,8 @@ happens in one sitting on the 4th instead of spread across the month.
 - Serve locally **from the repo root, not from `site/`** — `site/js/map.js`
   fetches data via relative paths (`../../data/...`) that assume the page is
   reached through the repo root:
-  `python3 -m http.server 8000` (run from the repo root), then open
+  `python3 -m http.server 8000 --bind 127.0.0.1` (run from the repo root;
+  without `--bind`, other devices on the network can read `.env`), then open
   `http://localhost:8000/site/index.html`. Serving with `--directory site`
   breaks all data fetches (`../../data/...` has nowhere to climb to) and the
   map will show "Could not load data: Failed to fetch". (A VS Code launch
@@ -449,7 +450,9 @@ happens in one sitting on the 4th instead of spread across the month.
   `ThreadingHTTPServer`; the plain single-threaded `HTTPServer` stalls on
   *all* requests the moment one browser tab holds a connection open, which
   looks like the server hung when it's really just serializing on one
-  client.
+  client. It only answers this machine, as `localhost` or `127.0.0.1`, never
+  serves dotfiles or folder listings, and only accepts decisions sent by the
+  review page itself.
 - Run a data script standalone, e.g.:
   `python3 scripts/fetch_deforestation.py --species pongo_tapanuliensis`
   `python3 scripts/convert_ranges.py`
