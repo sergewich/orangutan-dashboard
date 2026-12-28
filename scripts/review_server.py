@@ -7,7 +7,8 @@ workstation tool for approving/rejecting LLM-drafted incident records
 before they can appear anywhere public.
 
 Serves the whole repo as static files (same as `python3 -m http.server`
-run from the repo root — see CLAUDE.md) plus one POST endpoint:
+run from the repo root — see CLAUDE.md), minus dotfiles (.env, .git) and folder
+listings, plus one POST endpoint:
 
     POST /api/review
     {"id": "<draft id>", "decision": "approve" | "reject", "edits": {...}}
@@ -18,6 +19,10 @@ would read — and marked reviewed=true in drafts.json.
 On "reject": marked reviewed=true, decision="rejected" in drafts.json.
 Rejected records are never written to incidents.json.
 
+Only this machine can connect, and only as localhost or 127.0.0.1. A decision
+must come from a page on this server and carry the token from GET /api/token
+(new on every start), so a website open in another tab can't approve drafts.
+
 Usage:
     python scripts/review_server.py [--port 8000]
     Then open http://localhost:8000/site/tabs/review.html
@@ -27,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import sys
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -38,6 +44,7 @@ DRAFTS_FILE = REPO_ROOT / "data" / "social" / "drafts.json"
 INCIDENTS_FILE = REPO_ROOT / "data" / "social" / "incidents.json"
 
 EDITABLE_FIELDS = {"category", "summary", "date", "location", "species_mentioned"}
+REVIEW_TOKEN = secrets.token_urlsafe(32)  # new on every start
 WRITE_LOCK = threading.Lock()  # server is now threaded — avoid racing on file read-modify-write
 
 
@@ -59,9 +66,48 @@ class ReviewHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write(f"{self.address_string()} - {fmt % args}\n")
 
+    def _allowed_hosts(self) -> set[str]:
+        port = self.server.server_port
+        return {f"localhost:{port}", f"127.0.0.1:{port}"}
+
+    def parse_request(self):
+        # Runs before every request. Checking Host stops a website that points
+        # its own domain name at 127.0.0.1 (DNS rebinding) from reading anything.
+        if not super().parse_request():
+            return False
+        if self.headers.get("Host") not in self._allowed_hosts():
+            self.send_error(403, "Unknown host")
+            return False
+        return True
+
+    def send_head(self):
+        # Used by both GET and HEAD; translate_path has already decoded %2e etc.
+        path = Path(self.translate_path(self.path)).relative_to(REPO_ROOT)
+        if any(part.startswith(".") for part in path.parts):
+            self.send_error(404, "File not found")
+            return None
+        return super().send_head()
+
+    def list_directory(self, path):
+        self.send_error(404, "File not found")
+        return None
+
+    def do_GET(self):
+        if self.path == "/api/token":
+            self._send_json({"token": REVIEW_TOKEN})
+            return
+        super().do_GET()
+
     def do_POST(self):
         if self.path != "/api/review":
             self.send_error(404, "Unknown endpoint")
+            return
+
+        if self.headers.get("Origin") not in {f"http://{h}" for h in self._allowed_hosts()}:
+            self.send_error(403, "Request from another site")
+            return
+        if self.headers.get("X-Review-Token") != REVIEW_TOKEN:
+            self.send_error(403, "Missing or wrong token")
             return
 
         length = int(self.headers.get("Content-Length", 0))
@@ -111,8 +157,8 @@ class ReviewHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def end_headers(self):
-        # Local-only tool — CORS isn't a real concern, but keep same-origin
-        # fetches from the review page frictionless during development.
+        # Always load fresh files and drafts. Don't add CORS headers here: they
+        # would let other sites read the token.
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
@@ -123,7 +169,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
-    server = ThreadingHTTPServer(("0.0.0.0", args.port), ReviewHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), ReviewHandler)
     print(f"Review server running at http://localhost:{args.port}/")
     print(f"Open http://localhost:{args.port}/site/tabs/review.html to review drafts.")
     print("Ctrl+C to stop.")

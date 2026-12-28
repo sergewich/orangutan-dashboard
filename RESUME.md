@@ -51,6 +51,6 @@ need one running at a time.
 
 ## 7. Preview the site locally (when NOT reviewing drafts)
 ```
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 (from repo root), then open http://localhost:8000/site/index.html

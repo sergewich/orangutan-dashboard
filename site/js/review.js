@@ -75,9 +75,13 @@ function renderDraft(d) {
     wrap.querySelectorAll("button").forEach((b) => (b.disabled = true));
     statusEl.textContent = "Saving…";
     try {
+      // Fetched per click, so an open tab survives a server restart.
+      const tokenResp = await fetch("/api/token");
+      if (!tokenResp.ok) throw new Error(`${tokenResp.status} ${tokenResp.statusText}`);
+      const { token } = await tokenResp.json();
       const resp = await fetch("/api/review", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Review-Token": token },
         body: JSON.stringify({ id: d.id, decision, edits }),
       });
       if (!resp.ok) throw new Error(`${resp.status} ${resp.statusText}`);
