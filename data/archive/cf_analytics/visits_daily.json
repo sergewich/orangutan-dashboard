@@ -98,5 +98,53 @@
  "2026-12-01": {
   "page_views": 20,
   "visits": 10
+ },
+ "2026-12-02": {
+  "page_views": 10,
+  "visits": 0
+ },
+ "2026-12-03": {
+  "page_views": 10,
+  "visits": 10
+ },
+ "2026-12-08": {
+  "page_views": 10,
+  "visits": 0
+ },
+ "2026-12-09": {
+  "page_views": 20,
+  "visits": 10
+ },
+ "2026-12-14": {
+  "page_views": 20,
+  "visits": 10
+ },
+ "2026-12-16": {
+  "page_views": 30,
+  "visits": 20
+ },
+ "2026-12-17": {
+  "page_views": 30,
+  "visits": 10
+ },
+ "2026-12-18": {
+  "page_views": 20,
+  "visits": 0
+ },
+ "2026-12-19": {
+  "page_views": 10,
+  "visits": 0
+ },
+ "2026-12-21": {
+  "page_views": 30,
+  "visits": 10
+ },
+ "2026-12-22": {
+  "page_views": 10,
+  "visits": 0
+ },
+ "2026-12-24": {
+  "page_views": 10,
+  "visits": 0
  }
 }

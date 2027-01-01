@@ -1,0 +1,5 @@
+species,date,confidence,alert_count,area_ha
+pongo_tapanuliensis,2026-12-05,high,58,0.7136
+pongo_tapanuliensis,2026-12-05,nominal,353,4.3431
+pongo_tapanuliensis,2026-12-13,nominal,1100,13.5338
+pongo_tapanuliensis,2026-12-21,nominal,38,0.4675

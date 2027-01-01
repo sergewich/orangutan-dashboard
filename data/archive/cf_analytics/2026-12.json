@@ -1,0 +1,80 @@
+{
+ "month": "2026-12",
+ "generated_at": "2027-01-01T11:03:54+00:00",
+ "total_visits": 80,
+ "total_page_views": 230,
+ "top_paths": [
+  {
+   "key": "/orangutan-dashboard/site/index.html",
+   "visits": 70,
+   "page_views": 110
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/map.html",
+   "visits": 10,
+   "page_views": 70
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/protected-areas.html",
+   "visits": 0,
+   "page_views": 10
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/literature.html",
+   "visits": 0,
+   "page_views": 10
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/ngos.html",
+   "visits": 0,
+   "page_views": 10
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/subscribe.html",
+   "visits": 0,
+   "page_views": 10
+  },
+  {
+   "key": "/orangutan-dashboard/site/tabs/threats.html",
+   "visits": 0,
+   "page_views": 10
+  }
+ ],
+ "top_countries": [
+  {
+   "key": "GB",
+   "visits": 20,
+   "page_views": 60
+  },
+  {
+   "key": "US",
+   "visits": 20,
+   "page_views": 30
+  },
+  {
+   "key": "DE",
+   "visits": 20,
+   "page_views": 20
+  },
+  {
+   "key": "UG",
+   "visits": 10,
+   "page_views": 10
+  },
+  {
+   "key": "ID",
+   "visits": 10,
+   "page_views": 70
+  },
+  {
+   "key": "NL",
+   "visits": 0,
+   "page_views": 30
+  },
+  {
+   "key": "MY",
+   "visits": 0,
+   "page_views": 10
+  }
+ ]
+}
